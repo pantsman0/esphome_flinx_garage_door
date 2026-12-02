@@ -1,0 +1,88 @@
+esphome:
+  name: garage-door-opener
+  friendly_name: Garage Door Opener
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ garage_door ]
+
+# Adjust tx_pin, rx_pin, and baud_rate to match your opener's motor UART bus.
+uart:
+  id: opener_uart
+  tx_pin: GPIO4
+  rx_pin: GPIO5
+  baud_rate: 115200
+
+garage_door:
+  id: my_garage_door
+  uart_id: opener_uart
+  update_interval: 30s
+
+cover:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    name: "Garage Door"
+
+switch:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    courtesy_light:
+      name: "Courtesy Light"
+    auto_close:
+      name: "Auto-Close"
+
+button:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    partial_open:
+      name: "Partial Open"
+    query_status:
+      name: "Refresh Status"
+
+number:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    led_off_delay:
+      name: "Courtesy Light Off Delay"
+
+select:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    partial_open_preset:
+      name: "Partial Open Height"
+
+binary_sensor:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    pe_beam_installed:
+      name: "PE Safety Beam Installed"
+
+sensor:
+  - platform: garage_door
+    garage_door_id: my_garage_door
+    cycles_completed:
+      name: "Cycles Completed"
+    service_cycles_remaining:
+      name: "Service Cycles Remaining"
+    encoder_position:
+      name: "Encoder Position"
+    motor_load:
+      name: "Motor Load"
